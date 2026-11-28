@@ -29,7 +29,7 @@ RUN make npm-init && \
 		tar -C build/output -xf build/artifacts/certificate24.tar.gz
 
 
-FROM nextcloud:33-apache
+FROM nextcloud:35-apache
 
 RUN apt-get update && apt-get install -y \
 			supervisor \
