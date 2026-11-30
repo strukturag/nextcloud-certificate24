@@ -80,6 +80,19 @@ class Notifier implements INotifier {
 		return $this->lFactory->get(Application::APP_ID)->t('Certificate24');
 	}
 
+	private function rejectPrepare(string $reason): never {
+		// Nextcloud 30.0.0 or newer. Referenced by name, as the OCP stubs used
+		// for static analysis target an older version without this class.
+		$unknownNotificationException = '\OCP\Notification\UnknownNotificationException';
+		if (class_exists($unknownNotificationException)) {
+			/** @var \Throwable $e */
+			$e = new $unknownNotificationException($reason);
+			throw $e;
+		}
+
+		throw new \InvalidArgumentException($reason);
+	}
+
 	/**
 	 * @param INotification $notification
 	 * @param string $languageCode The code of the language that should be used to prepare the notification
@@ -89,7 +102,7 @@ class Notifier implements INotifier {
 	 */
 	public function prepare(INotification $notification, string $languageCode): INotification {
 		if ($notification->getApp() !== Application::APP_ID) {
-			throw new \InvalidArgumentException('Incorrect app');
+			$this->rejectPrepare('Incorrect app');
 		}
 
 		$userId = $notification->getUser();
@@ -111,7 +124,7 @@ class Notifier implements INotifier {
 		}
 
 		$this->notificationManager->markProcessed($notification);
-		throw new \InvalidArgumentException('Unknown subject');
+		$this->rejectPrepare('Unknown subject');
 	}
 
 	/**
